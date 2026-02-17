@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026丙午火马年成语交互H5页面</title>
+    <!-- Tailwind CSS v3 CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome 6 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- html2canvas CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <!-- 自定义 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'gold': '#D4AF37',
+                        'black': '#1A1A1A',
+                        'red': '#C41E3A',
+                        'teal': '#008080',
+                        'beige': '#F5F0E1',
+                        'gilded': '#FFD700'
+                    },
+                    fontFamily: {
+                        'sans': ['Arial', 'sans-serif'],
+                        'serif': ['SimSun', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- 自定义工具类 -->
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            }
+            .text-stroke {
+                -webkit-text-stroke: 1px #FFD700;
+            }
+            .card-shadow {
+                box-shadow: 0 16px 32px rgba(0, 0, 0, 0.15);
+            }
+            .glass-effect {
+                background: rgba(255, 255, 255, 0.1);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.2);
+            }
+        }
+    </style>
+    <style>
+        /* 全局样式 */
+        body {
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+            background-color: #000;
+        }
+
+        /* 卡片样式 */
+        .card {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 85%;
+            max-width: 700px;
+            height: 75vh;
+            max-height: 700px;
+            border-radius: 32px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            background: transparent;
+        }
+
+        /* 卡片背景 */
+        .card-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.85;
+            z-index: 0;
+        }
+
+        /* 卡片背景图片 */
+        .card-bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.85;
+        }
+
+        /* 卡片渐变蒙版 */
+        .card-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.6));
+            z-index: 1;
+        }
+
+        /* 呼吸动画 */
+        @keyframes breathe {
+
+            0%,
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+
+            50% {
+                transform: translate(-50%, -50%) scale(1.02);
+            }
+        }
+
+        .breathe {
+            animation: breathe 3s ease-in-out infinite;
+        }
+
+        /* 箭头按钮 */
+        .arrow-btn {
+            transition: all 0.2s ease;
+        }
+
+        .arrow-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* 分享面板 */
+        .share-panel {
+            transition: all 0.3s ease;
+            opacity: 0;
+            visibility: hidden;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .share-panel.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .share-content {
+            transition: all 0.3s ease;
+            transform: translateY(20px);
+        }
+
+        .share-panel.active .share-content {
+            transform: translateY(0);
+        }
+
+        /* 按钮点击反馈 */
+        .btn {
+            transition: all 0.2s ease;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+
+<body class="bg-beige">
+    <!-- 主容器 -->
+    <div class="container relative w-screen h-screen">
+        <!-- 卡片容器 -->
+        <div id="card-container" class="relative w-full h-full">
+            <!-- 卡片将通过 JavaScript 动态生成 -->
+        </div>
+
+        <!-- 左右箭头按钮 -->
+        <button id="prev-btn"
+            class="arrow-btn fixed top-1/2 left-6 transform -translate-y-1/2 bg-gold/90 hover:bg-gold text-black w-14 h-14 rounded-full flex items-center justify-center text-2xl shadow-lg z-20 transition-all duration-300 hover:scale-110">
+            <i class="fa fa-chevron-left"></i>
+        </button>
+        <button id="next-btn"
+            class="arrow-btn fixed top-1/2 right-6 transform -translate-y-1/2 bg-gold/90 hover:bg-gold text-black w-14 h-14 rounded-full flex items-center justify-center text-2xl shadow-lg z-20 transition-all duration-300 hover:scale-110">
+            <i class="fa fa-chevron-right"></i>
+        </button>
+
+        <!-- 随机切换按钮 -->
+        <button id="random-btn"
+            class="btn fixed bottom-12 right-24 bg-gold hover:bg-gilded text-black px-6 py-2 rounded-full font-bold text-lg shadow-lg z-20 transition-all duration-300 hover:scale-105">
+            随机切换
+        </button>
+
+        <!-- 分享面板 -->
+        <div id="share-panel" class="share-panel">
+            <div class="share-content glass-effect rounded-2xl p-6 w-4/5 max-w-md text-center">
+                <h3 class="text-white text-2xl font-bold mb-6">分享成语</h3>
+                <button id="generate-poster"
+                    class="btn w-full bg-gold hover:bg-gilded text-black py-3 rounded-full font-bold text-lg mb-4">
+                    生成海报
+                </button>
+                <button id="close-share"
+                    class="btn w-full bg-white/20 hover:bg-white/30 text-white py-3 rounded-full font-bold text-lg">
+                    关闭
+                </button>
+            </div>
+        </div>
+
+        <!-- 保存图片按钮 (初始隐藏) -->
+        <div id="save-image-container"
+            class="hidden fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-1001">
+            <button id="save-image-btn"
+                class="btn bg-gold hover:bg-gilded text-black px-8 py-4 rounded-full font-bold text-lg shadow-lg">
+                保存图片
+            </button>
+        </div>
+
+        <!-- 提示信息 (初始隐藏) -->
+        <div id="toast"
+            class="hidden fixed top-10 left-1/2 transform -translate-x-1/2 bg-black/80 text-white px-6 py-3 rounded-lg z-1001">
+            已复制分享链接
+        </div>
+    </div>
+
+    <script>
+        // 成语数据
+        const idioms = [
+            // 马年祝福类
+            {
+                id: 1,
+                phrase: "马到成功",
+                pinyin: "mǎ dào chéng gōng",
+                meaning: "祝福他人事业顺利，一开始就取得成功。",
+                category: "马年祝福类",
+                image: "./images/mao_die_1.jpg"
+            },
+            {
+                id: 2,
+                phrase: "龙马精神",
+                pinyin: "lóng mǎ jīng shén",
+                meaning: "祝福他人精神饱满，充满活力，像龙马一样强健。",
+                category: "马年祝福类",
+                image: "./images/mao_die_2.jpg"
+            },
+            {
+                id: 3,
+                phrase: "一马当先",
+                pinyin: "yī mǎ dāng xiān",
+                meaning: "祝福他人在新的一年里事事领先，走在前列。",
+                category: "马年祝福类",
+                image: "./images/mao_die_3.jpg"
+            },
+            {
+                id: 4,
+                phrase: "万马奔腾",
+                pinyin: "wàn mǎ bēn téng",
+                meaning: "祝福他人事业蓬勃发展，气势如虹。",
+                category: "马年祝福类",
+                image: "./images/mao_die_4.jpg"
+            },
+            {
+                id: 5,
+                phrase: "快马加鞭",
+                pinyin: "kuài mǎ jiā biān",
+                meaning: "祝福他人事业发展迅速，更进一步。",
+                category: "马年祝福类",
+                image: "./images/mao_die_5.jpg"
+            },
+            {
+                id: 6,
+                phrase: "马年大吉",
+                pinyin: "mǎ nián dà jí",
+                meaning: "祝福他人在马年里吉祥如意，好运连连。",
+                category: "马年祝福类",
+                image: "./images/mao_die_6.jpg"
+            },
+            {
+                id: 7,
+                phrase: "马到福来",
+                pinyin: "mǎ dào fú lái",
+                meaning: "祝福他人福气临门，好事成双。",
+                category: "马年祝福类",
+                image: "./images/mao_die_7.jpg"
+            },
+            {
+                id: 8,
+                phrase: "马腾四海",
+                pinyin: "mǎ téng sì hǎi",
+                meaning: "祝福他人事业遍布四方，声名远播。",
+                category: "马年祝福类",
+                image: "./images/mao_die_8.jpg"
+            },
+
+            // 吉祥如意类
+            {
+                id: 9,
+                phrase: "马年如意",
+                pinyin: "mǎ nián rú yì",
+                meaning: "祝福他人在马年里事事顺心，万事如意。",
+                category: "吉祥如意类",
+                image: "./images/mao_die_9.jpg"
+            },
+            {
+                id: 10,
+                phrase: "金马玉堂",
+                pinyin: "jīn mǎ yù táng",
+                meaning: "祝福他人生活富裕，地位显赫。",
+                category: "吉祥如意类",
+                image: "./images/mao_die_10.jpg"
+            },
+            {
+                id: 11,
+                phrase: "马踏祥云",
+                pinyin: "mǎ tà xiáng yún",
+                meaning: "祝福他人好运连连，步步高升。",
+                category: "吉祥如意类",
+                image: "./images/mao_die_11.jpg"
+            },
+            {
+                id: 12,
+                phrase: "马年纳福",
+                pinyin: "mǎ nián nà fú",
+                meaning: "祝福他人在马年里福气满满，幸福安康。",
+                category: "吉祥如意类",
+                image: "./images/mao_die_12.jpg"
+            },
+            {
+                id: 13,
+                phrase: "马壮人强",
+                pinyin: "mǎ zhuàng rén qiáng",
+                meaning: "祝福他人身体强壮，精力充沛。",
+                category: "吉祥如意类",
+                image: "./images/mao_die_13.jpg"
+            },
+
+            // 事业财运类
+            {
+                id: 14,
+                phrase: "马运亨通",
+                pinyin: "mǎ yùn hēng tōng",
+                meaning: "祝福他人运气通达，事业顺利。",
+                category: "事业财运类",
+                image: "./images/mao_die_14.jpg"
+            },
+            {
+                id: 15,
+                phrase: "马到财来",
+                pinyin: "mǎ dào cái lái",
+                meaning: "祝福他人财运亨通，财富广进。",
+                category: "事业财运类",
+                image: "./images/mao_die_15.jpg"
+            },
+            {
+                id: 16,
+                phrase: "策马扬鞭",
+                pinyin: "cè mǎ yáng biān",
+                meaning: "祝福他人积极进取，事业有成。",
+                category: "事业财运类",
+                image: "./images/mao_die_16.jpg"
+            },
+            {
+                id: 17,
+                phrase: "马年发财",
+                pinyin: "mǎ nián fā cái",
+                meaning: "祝福他人在马年里财源滚滚，生意兴隆。",
+                category: "事业财运类",
+                image: "./images/mao_die_17.jpg"
+            },
+            {
+                id: 18,
+                phrase: "马踏飞燕",
+                pinyin: "mǎ tà fēi yàn",
+                meaning: "祝福他人事业发展迅速，如马踏飞燕般轻盈快捷。",
+                category: "事业财运类",
+                image: "./images/mao_die_18.jpg"
+            },
+            {
+                id: 19,
+                phrase: "马年大吉大利",
+                pinyin: "mǎ nián dà jí dà lì",
+                meaning: "祝福他人在马年里吉祥如意，万事顺利。",
+                category: "事业财运类",
+                image: "./images/mao_die_19.jpg"
+            },
+            {
+                id: 20,
+                phrase: "马年行大运",
+                pinyin: "mǎ nián xíng dà yùn",
+                meaning: "祝福他人在马年里运气极佳，好事不断。",
+                category: "事业财运类",
+                image: "./images/mao_die_20.jpg"
+            },
+            {
+                id: 21,
+                phrase: "马年平安",
+                pinyin: "mǎ nián píng ān",
+                meaning: "祝福他人在马年里平平安安，健康幸福。",
+                category: "事业财运类",
+                image: "./images/mao_die_21.jpg"
+            },
+            {
+                id: 22,
+                phrase: "马年快乐",
+                pinyin: "mǎ nián kuài lè",
+                meaning: "最真挚的祝福，愿他人在马年里快乐幸福，一切安好。",
+                category: "事业财运类",
+                image: "./images/mao_die_22.jpg"
+            }
+        ];
+
+        // 全局变量
+        let currentIndex = 0;
+        let cards = [];
+        let isDragging = false;
+        let startX = 0;
+        let currentX = 0;
+
+        // DOM 元素
+        const cardContainer = document.getElementById('card-container');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const randomBtn = document.getElementById('random-btn');
+        const sharePanel = document.getElementById('share-panel');
+        const closeShareBtn = document.getElementById('close-share');
+        const generatePosterBtn = document.getElementById('generate-poster');
+        const saveImageContainer = document.getElementById('save-image-container');
+        const saveImageBtn = document.getElementById('save-image-btn');
+        const toast = document.getElementById('toast');
+        const shareOptions = document.querySelectorAll('.share-option button');
+
+        // 初始化函数
+        function init() {
+            // 创建卡片
+            createCards();
+            // 初始化事件监听
+            initEventListeners();
+            // 显示第一张卡片
+            showCard(currentIndex);
+        }
+
+        // 创建卡片
+        function createCards() {
+            idioms.forEach((idiom, index) => {
+                const card = document.createElement('div');
+                card.className = 'card breathe';
+                card.dataset.index = index;
+                card.style.backgroundImage = `url('${idiom.image}')`;
+                card.style.backgroundSize = 'cover';
+                card.style.backgroundPosition = 'center';
+                card.style.backgroundRepeat = 'no-repeat';
+
+                card.innerHTML = `
+                    <!-- 卡片渐变蒙版 -->
+                    <div class="card-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to bottom, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.6)); z-index: 1;"></div>
+                    <!-- 卡片内容 -->
+                    <div class="card-content p-8 h-full flex flex-col" style="position: relative; z-index: 2;">
+                        <!-- 成语拼音 -->
+                        <div class="mt-10 text-center">
+                            <p class="text-gilded text-xl md:text-2xl font-light tracking-wider">${idiom.pinyin}</p>
+                        </div>
+                        <!-- 成语文字 -->
+                        <div class="text-center flex-grow flex items-center justify-center my-4">
+                            <h2 class="text-white text-stroke text-4xl md:text-6xl font-bold drop-shadow-lg">${idiom.phrase}</h2>
+                        </div>
+                        <!-- 成语释义 -->
+                        <div class="mb-16">
+                            <button class="meaning-btn w-full bg-white/20 hover:bg-white/30 text-white py-3 rounded-lg font-bold mb-4 transition-all duration-300">
+                                展开释义
+                            </button>
+                            <div class="meaning-content hidden bg-white/10 rounded-lg p-5 text-beige max-h-40 overflow-y-auto">
+                                <p class="leading-relaxed">${idiom.meaning}</p>
+                            </div>
+                        </div>
+                        <!-- 分享按钮 -->
+                        <button class="share-btn absolute bottom-8 right-8 w-14 h-14 rounded-full bg-gilded hover:bg-gold text-black flex items-center justify-center text-2xl shadow-lg transition-all duration-300 hover:scale-110">
+                            <i class="fa fa-share-alt"></i>
+                        </button>
+                    </div>
+                `;
+
+                cardContainer.appendChild(card);
+                cards.push(card);
+            });
+        }
+
+        // 初始化事件监听
+        function initEventListeners() {
+            // 左右箭头按钮
+            prevBtn.addEventListener('click', () => {
+                if (currentIndex > 0) {
+                    currentIndex--;
+                    showCard(currentIndex);
+                }
+            });
+
+            nextBtn.addEventListener('click', () => {
+                if (currentIndex < idioms.length - 1) {
+                    currentIndex++;
+                    showCard(currentIndex);
+                }
+            });
+
+            // 随机切换按钮
+            randomBtn.addEventListener('click', () => {
+                const randomIndex = Math.floor(Math.random() * idioms.length);
+                if (randomIndex !== currentIndex) {
+                    currentIndex = randomIndex;
+                    showCard(currentIndex);
+                } else {
+                    // 如果随机到当前索引，重新生成
+                    randomBtn.click();
+                }
+            });
+
+            // 分享按钮
+            document.querySelectorAll('.share-btn').forEach((btn) => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation(); // 阻止事件冒泡
+                    e.preventDefault(); // 阻止默认行为
+                    // 从当前按钮获取卡片索引
+                    const card = btn.closest('.card');
+                    if (card) {
+                        // 获取卡片的实际索引
+                        const cardIndex = parseInt(card.dataset.index);
+                        // 更新 currentIndex 为当前卡片的索引
+                        currentIndex = cardIndex;
+                    }
+                    sharePanel.classList.add('active');
+                });
+            });
+
+            // 关闭分享面板
+            closeShareBtn.addEventListener('click', () => {
+                sharePanel.classList.remove('active');
+            });
+
+            // 点击分享面板空白处关闭
+            sharePanel.addEventListener('click', (e) => {
+                if (e.target === sharePanel) {
+                    sharePanel.classList.remove('active');
+                }
+            });
+
+            // 生成海报
+            generatePosterBtn.addEventListener('click', async () => {
+                // 获取当前成语数据
+                const currentIdiom = idioms[currentIndex];
+
+                try {
+                    showToast('正在生成海报...');
+
+                    // 创建一个可见的海报预览
+                    const posterContainer = document.createElement('div');
+                    posterContainer.id = 'poster-preview';
+                    posterContainer.style.position = 'fixed';
+                    posterContainer.style.top = '50%';
+                    posterContainer.style.left = '50%';
+                    posterContainer.style.transform = 'translate(-50%, -50%)';
+                    posterContainer.style.width = '800px';
+                    posterContainer.style.height = '600px';
+                    posterContainer.style.overflow = 'hidden';
+                    posterContainer.style.background = '#000';
+                    posterContainer.style.zIndex = '9999';
+                    posterContainer.style.boxShadow = '0 0 20px rgba(0,0,0,0.5)';
+                    posterContainer.style.border = '2px solid #FFD700';
+                    document.body.appendChild(posterContainer);
+
+                    // 创建海报内容
+                    posterContainer.innerHTML = `
+                        <div style="position: relative; width: 100%; height: 100%;">
+                            <!-- 背景图片 -->
+                            <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;">
+                                <img src="${currentIdiom.image}" style="width: 100%; height: 100%; object-fit: cover;" alt="背景">
+                            </div>
+                            <!-- 渐变蒙版 -->
+                            <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.6)); z-index: 2;"></div>
+                            <!-- 内容 -->
+                            <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 3; color: white; text-align: center; padding: 40px;">
+                                <!-- 拼音 -->
+                                <div style="font-size: 30px; font-weight: 300; color: #FFD700; margin-bottom: 20px;">${currentIdiom.pinyin}</div>
+                                <!-- 成语 -->
+                                <div style="font-size: 60px; font-weight: bold; color: white; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); -webkit-text-stroke: 2px #FFD700; margin-bottom: 30px;">${currentIdiom.phrase}</div>
+                                <!-- 释义 -->
+                                <div style="font-size: 16px; color: #F5F0E1; line-height: 1.5; max-width: 90%;">${currentIdiom.meaning}</div>
+                            </div>
+                            <!-- 操作按钮 -->
+                            <div style="position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 4; display: flex; gap: 20px;">
+                                <button id="copy-poster-btn" style="padding: 10px 20px; background: #FFD700; color: #000; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">复制海报</button>
+                                <button id="close-poster-btn" style="padding: 10px 20px; background: rgba(255,255,255,0.3); color: white; border: 1px solid white; border-radius: 5px; font-weight: bold; cursor: pointer;">关闭</button>
+                            </div>
+                        </div>
+                    `;
+
+                    // 等待图片加载完成
+                    await new Promise((resolve) => {
+                        const img = posterContainer.querySelector('img');
+                        if (img.complete) {
+                            resolve();
+                        } else {
+                            img.onload = resolve;
+                            img.onerror = resolve;
+                        }
+                    });
+
+                    // 复制按钮点击事件
+                    document.getElementById('copy-poster-btn').addEventListener('click', async () => {
+                        try {
+                            showToast('正在生成海报...');
+
+                            // 方法: 直接创建一个包含当前图片的海报
+                            // 1. 隐藏按钮，准备截图
+                            const buttons = posterContainer.querySelectorAll('button');
+                            buttons.forEach(btn => btn.style.display = 'none');
+
+                            // 2. 隐藏提示信息
+                            const toastElement = document.getElementById('toast');
+                            const originalToastDisplay = toastElement.style.display;
+                            toastElement.style.display = 'none';
+
+                            // 3. 等待DOM更新
+                            await new Promise(resolve => setTimeout(resolve, 100));
+
+                            // 优先使用Canvas绘制方法，确保使用原始图片作为背景
+                            // 因为屏幕捕获可能会包含不需要的UI元素
+                            fallbackToCanvas();
+
+                            // 回退方法: 使用Canvas绘制，使用原始图片作为背景
+                            function fallbackToCanvas() {
+                                try {
+                                    // 恢复UI
+                                    buttons.forEach(btn => btn.style.display = 'block');
+                                    toastElement.style.display = originalToastDisplay;
+
+                                    // 创建Canvas
+                                    const canvas = document.createElement('canvas');
+                                    canvas.width = 800;
+                                    canvas.height = 600;
+                                    const ctx = canvas.getContext('2d');
+
+                                    // 创建图片对象
+                                    const img = new Image();
+                                    img.crossOrigin = 'anonymous'; // 允许跨域图片
+
+                                    img.onload = function () {
+                                        try {
+                                            // 绘制原始图片作为背景
+                                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                                            // 绘制渐变蒙版，增强文字可读性
+                                            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                                            gradient.addColorStop(0, 'rgba(0,0,0,0.2)');
+                                            gradient.addColorStop(1, 'rgba(0,0,0,0.6)');
+                                            ctx.fillStyle = gradient;
+                                            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                                            // 绘制成语信息（与实际界面样式一致）
+                                            ctx.fillStyle = '#FFD700'; // 拼音颜色与实际界面一致
+                                            ctx.font = '300 40px Arial, sans-serif';
+                                            ctx.textAlign = 'center';
+                                            ctx.textBaseline = 'middle';
+                                            ctx.fillText(currentIdiom.pinyin, canvas.width / 2, canvas.height / 2 - 120);
+
+                                            ctx.fillStyle = '#FFD700'; // 成语颜色与实际界面一致（黄色）
+                                            ctx.font = 'bold 80px Arial, sans-serif';
+                                            ctx.strokeStyle = '#FFFFFF'; // 边框颜色与实际界面一致（白色）
+                                            ctx.lineWidth = 2;
+                                            ctx.strokeText(currentIdiom.phrase, canvas.width / 2, canvas.height / 2);
+                                            ctx.fillText(currentIdiom.phrase, canvas.width / 2, canvas.height / 2);
+
+                                            ctx.fillStyle = '#F5F0E1'; // 释义颜色与实际界面一致
+                                            ctx.font = '24px Arial, sans-serif';
+                                            ctx.textBaseline = 'top';
+
+                                            // 文本换行
+                                            const words = currentIdiom.meaning.split('');
+                                            let line = '';
+                                            let y = canvas.height / 2 + 80;
+                                            const lineHeight = 30;
+                                            const maxWidth = canvas.width * 0.8;
+
+                                            for (let i = 0; i < words.length; i++) {
+                                                const testLine = line + words[i];
+                                                const metrics = ctx.measureText(testLine);
+
+                                                if (metrics.width > maxWidth && i > 0) {
+                                                    ctx.fillText(line, canvas.width / 2, y);
+                                                    line = words[i];
+                                                    y += lineHeight;
+                                                } else {
+                                                    line = testLine;
+                                                }
+                                            }
+                                            ctx.fillText(line, canvas.width / 2, y);
+
+                                            // 复制到剪贴板
+                                            canvas.toBlob(async (blob) => {
+                                                try {
+                                                    await navigator.clipboard.write([
+                                                        new ClipboardItem({
+                                                            'image/png': blob
+                                                        })
+                                                    ]);
+
+                                                    showToast('海报已成功复制到剪贴板');
+                                                    document.body.removeChild(posterContainer);
+                                                } catch (clipboardError) {
+                                                    console.error('复制到剪贴板失败:', clipboardError);
+                                                    showToast('复制到剪贴板失败，请重试');
+                                                    document.body.removeChild(posterContainer);
+                                                }
+                                            });
+                                        } catch (error) {
+                                            console.error('绘制图片失败:', error);
+                                            showToast('生成海报失败，请重试');
+                                            document.body.removeChild(posterContainer);
+                                        }
+                                    };
+
+                                    img.onerror = function () {
+                                        console.error('图片加载失败，使用渐变背景作为备选');
+                                        // 图片加载失败时使用渐变背景
+                                        const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                                        gradient.addColorStop(0, '#FFD700');
+                                        gradient.addColorStop(1, '#8B4513');
+                                        ctx.fillStyle = gradient;
+                                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                                        // 绘制成语信息
+                                        ctx.fillStyle = '#FFD700';
+                                        ctx.font = '300 40px Arial, sans-serif';
+                                        ctx.textAlign = 'center';
+                                        ctx.textBaseline = 'middle';
+                                        ctx.fillText(currentIdiom.pinyin, canvas.width / 2, canvas.height / 2 - 120);
+
+                                        ctx.fillStyle = '#FFD700';
+                                        ctx.font = 'bold 80px Arial, sans-serif';
+                                        ctx.strokeStyle = '#FFFFFF';
+                                        ctx.lineWidth = 2;
+                                        ctx.strokeText(currentIdiom.phrase, canvas.width / 2, canvas.height / 2);
+                                        ctx.fillText(currentIdiom.phrase, canvas.width / 2, canvas.height / 2);
+
+                                        ctx.fillStyle = '#F5F0E1';
+                                        ctx.font = '24px Arial, sans-serif';
+                                        ctx.textBaseline = 'top';
+
+                                        // 文本换行
+                                        const words = currentIdiom.meaning.split('');
+                                        let line = '';
+                                        let y = canvas.height / 2 + 80;
+                                        const lineHeight = 30;
+                                        const maxWidth = canvas.width * 0.8;
+
+                                        for (let i = 0; i < words.length; i++) {
+                                            const testLine = line + words[i];
+                                            const metrics = ctx.measureText(testLine);
+
+                                            if (metrics.width > maxWidth && i > 0) {
+                                                ctx.fillText(line, canvas.width / 2, y);
+                                                line = words[i];
+                                                y += lineHeight;
+                                            } else {
+                                                line = testLine;
+                                            }
+                                        }
+                                        ctx.fillText(line, canvas.width / 2, y);
+
+                                        // 复制到剪贴板
+                                        canvas.toBlob(async (blob) => {
+                                            try {
+                                                await navigator.clipboard.write([
+                                                    new ClipboardItem({
+                                                        'image/png': blob
+                                                    })
+                                                ]);
+
+                                                showToast('海报已成功复制到剪贴板');
+                                                document.body.removeChild(posterContainer);
+                                            } catch (clipboardError) {
+                                                console.error('复制到剪贴板失败:', clipboardError);
+                                                showToast('复制到剪贴板失败，请重试');
+                                                document.body.removeChild(posterContainer);
+                                            }
+                                        });
+                                    };
+
+                                    // 加载原始图片
+                                    img.src = currentIdiom.image;
+                                } catch (error) {
+                                    console.error('绘制图片失败:', error);
+                                    showToast('生成海报失败，请重试');
+                                    document.body.removeChild(posterContainer);
+                                }
+                            }
+                        } catch (error) {
+                            console.error('复制失败:', error);
+                            showToast('复制到剪贴板失败，请重试');
+                            document.body.removeChild(posterContainer);
+                        }
+                    });
+
+
+
+                    // 关闭按钮点击事件
+                    document.getElementById('close-poster-btn').addEventListener('click', () => {
+                        document.body.removeChild(posterContainer);
+                    });
+
+                } catch (error) {
+                    console.error('生成海报失败:', error);
+                    showToast('生成海报失败: ' + error.message);
+                }
+            });
+
+
+
+
+
+            // 释义按钮
+            document.querySelectorAll('.meaning-btn').forEach((btn, index) => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation(); // 阻止事件冒泡
+                    e.preventDefault(); // 阻止默认行为
+                    const meaningContent = btn.nextElementSibling;
+                    const isHidden = meaningContent.classList.contains('hidden');
+
+                    if (isHidden) {
+                        meaningContent.classList.remove('hidden');
+                        btn.textContent = '收起释义';
+                    } else {
+                        meaningContent.classList.add('hidden');
+                        btn.textContent = '展开释义';
+                    }
+                });
+            });
+
+            // 为释义内容添加点击事件，阻止冒泡
+            document.querySelectorAll('.meaning-content').forEach((content) => {
+                content.addEventListener('click', (e) => {
+                    e.stopPropagation(); // 阻止事件冒泡
+                });
+            });
+
+            // 移除所有触摸和鼠标拖拽事件，只保留左右按钮和随机切换按钮的切换功能
+            // 这样只有左右按钮和随机切换按钮能够切换成语，其他方式都不能切换成语
+        }
+
+        // 显示卡片
+        function showCard(index) {
+            cards.forEach((card, i) => {
+                if (i === index) {
+                    // 当前卡片
+                    card.style.opacity = '1';
+                    card.style.zIndex = '10';
+                    card.style.transform = 'translate(-50%, -50%) scale(1)';
+                } else if (i < index) {
+                    // 左侧卡片
+                    card.style.opacity = '0';
+                    card.style.zIndex = '1';
+                    card.style.transform = 'translate(-50%, -50%) translateX(-80%) scale(0.9)';
+                } else {
+                    // 右侧卡片
+                    card.style.opacity = '0';
+                    card.style.zIndex = '1';
+                    card.style.transform = 'translate(-50%, -50%) translateX(80%) scale(0.9)';
+                }
+            });
+        }
+
+        // 显示提示信息
+        function showToast(message = '已复制分享链接') {
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2000);
+        }
+
+        // 页面加载完成后初始化
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+
+</html>
